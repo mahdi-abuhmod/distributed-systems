@@ -33,6 +33,10 @@ Proof-of-work:
 
 This is an educational project, not a production security system or a deployed SOC platform. It uses local test services and unencrypted gRPC connections; run it only in a trusted local environment. The log stream uses sample events, not real-world security telemetry. The original source and its module structure have been preserved; this overview was added to make the coursework easier to understand and reproduce.
 
+## Coursework report
+
+[Original assignment report (PDF)](docs/assignment-report.pdf) — diagrams, experiments, screenshots and measured results. This unedited copy contains personal information and is retained for private review; review it before making this repository public.
+
 ## Getting started
 
 Run the commands below from the extracted directory, using Go 1.27.4. The two Go modules are independent. The first build downloads the dependencies listed in their module files, unless your Go module cache already contains them. The generated Protocol Buffers bindings are included.
