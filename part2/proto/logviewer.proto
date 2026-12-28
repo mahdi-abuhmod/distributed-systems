@@ -1,0 +1,50 @@
+syntax = "proto3";
+
+package logviewer.v1;
+
+option go_package = "example.com/ads/part2/pb";
+
+import "google/protobuf/timestamp.proto";
+
+service LogViewer {
+  rpc GetServerInfo(GetServerInfoRequest) returns (GetServerInfoResponse);
+  rpc WatchLogs(WatchLogsRequest) returns (stream LogEntry);
+  rpc InteractiveLogs(stream LogEntry) returns (stream InteractiveLogResponse);
+}
+
+message GetServerInfoRequest {}
+
+message GetServerInfoResponse {
+  string name = 1;
+  string version = 2;
+  string description = 3;
+}
+
+// The demonstration feed has one subscription, which includes every level.
+message WatchLogsRequest {}
+
+enum LogLevel {
+  LOG_LEVEL_UNSPECIFIED = 0;
+  LOG_LEVEL_INFO = 1;
+  LOG_LEVEL_WARN = 2;
+  LOG_LEVEL_ERROR = 3;
+}
+
+message LogEntry {
+  google.protobuf.Timestamp timestamp = 1;
+  LogLevel level = 2;
+  string message = 3;
+}
+
+enum InteractiveResponseKind {
+  INTERACTIVE_RESPONSE_KIND_UNSPECIFIED = 0;
+  INTERACTIVE_RESPONSE_KIND_ACK = 1;
+  INTERACTIVE_RESPONSE_KIND_ALERT = 2;
+}
+
+message InteractiveLogResponse {
+  // One-based position of the accepted log entry within this stream.
+  uint64 entry_number = 1;
+  InteractiveResponseKind kind = 2;
+  string message = 3;
+}

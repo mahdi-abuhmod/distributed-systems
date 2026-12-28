@@ -1,0 +1,20 @@
+# Build outputs and temporary files
+**/bin/
+*.exe
+*.test
+*.out
+*.log
+coverage.*
+.DS_Store
+__pycache__/
+*.py[cod]
+
+# Local configuration and secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Editor settings
+.vscode/
+.idea/

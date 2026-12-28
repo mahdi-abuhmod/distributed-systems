@@ -1,0 +1,40 @@
+syntax = "proto3";
+package pow.v1;
+option go_package = "example.com/ads/part3/pb";
+
+service Coordinator {
+  rpc RegisterWorker(Registration) returns (Empty);
+  rpc Heartbeat(WorkerIdentity) returns (Empty);
+}
+service Worker {
+  rpc Search(SearchRequest) returns (stream SearchUpdate);
+}
+message Empty {}
+message WorkerIdentity {
+  string worker_id = 1;
+  string session = 2; // Unique per worker process.
+}
+message Registration {
+  WorkerIdentity identity = 1;
+  string address = 2;
+}
+message SearchRequest {
+  string job_id = 1;
+  uint64 attempt = 2;
+  string data = 3;
+  uint32 difficulty = 4;
+  uint64 start = 5;
+  uint64 count = 6; // Half-open range starting at start, containing count nonces.
+  string session = 7;
+}
+message SearchUpdate {
+  uint64 checked = 1; // Cumulative count in this attempt.
+  oneof outcome {
+    Progress progress = 2;
+    Solution found = 3;
+    Exhausted exhausted = 4;
+  }
+}
+message Progress {}
+message Solution { uint64 nonce = 1; string hash = 2; }
+message Exhausted {}
