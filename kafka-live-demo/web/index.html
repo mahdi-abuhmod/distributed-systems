@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Apache Kafka 4.3.0 · Interactive Distributed Systems Demo</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="app" id="app-root">
+    <!-- ==================== TOP HEADER ==================== -->
+    <header class="topbar">
+      <div class="brand">
+        <svg class="kafka-logo" viewBox="0 0 48 68" width="22" height="31" aria-hidden="true">
+          <line x1="15.00" y1="27.20" x2="15.00" y2="15.90" stroke="currentColor" stroke-width="3.6" stroke-linecap="butt"/>
+          <line x1="15.00" y1="40.80" x2="15.00" y2="52.10" stroke="currentColor" stroke-width="3.6" stroke-linecap="butt"/>
+          <line x1="20.89" y1="30.60" x2="30.68" y2="24.95" stroke="currentColor" stroke-width="3.6" stroke-linecap="butt"/>
+          <line x1="20.89" y1="37.40" x2="30.68" y2="43.05" stroke="currentColor" stroke-width="3.6" stroke-linecap="butt"/>
+          <circle cx="15.00" cy="34.00" r="6.80" fill="none" stroke="currentColor" stroke-width="3.8"/>
+          <circle cx="15.00" cy="11.00" r="4.90" fill="none" stroke="currentColor" stroke-width="3.6"/>
+          <circle cx="15.00" cy="57.00" r="4.90" fill="none" stroke="currentColor" stroke-width="3.6"/>
+          <circle cx="34.92" cy="22.50" r="4.90" fill="none" stroke="currentColor" stroke-width="3.6"/>
+          <circle cx="34.92" cy="45.50" r="4.90" fill="none" stroke="currentColor" stroke-width="3.6"/>
+        </svg>
+        <span class="brand-name">apache kafka</span>
+        <span class="version-pill">4.3.0</span>
+      </div>
+
+      <div class="title-group">
+        <span class="step-badge" id="step-badge">1 / 8</span>
+        <h1 class="step-title" id="step-title">Kafka Cluster</h1>
+      </div>
+
+      <div class="header-right">
+        <nav class="step-dots" id="step-dots" aria-label="Presentation Slides"></nav>
+        <span class="live-dot warn" id="live-dot" title="Connecting to Kafka"></span>
+        <button type="button" class="panel-toggle-btn" id="btn-toggle-panel" aria-expanded="true" title="Toggle explanation card">Note ▾</button>
+      </div>
+    </header>
+
+    <!-- ==================== MAIN WORKSPACE (LARGE CENTRAL STAGE + COMPACT TERMINAL) ==================== -->
+    <div class="workspace" id="workspace">
+      <main class="stage-column">
+        <div class="diagram-wrap" id="diagram-wrap">
+          <svg id="diagram" class="diagram" viewBox="0 0 1120 480" role="img" aria-label="Animated Apache Kafka Architecture Diagram">
+            <defs>
+              <filter id="glow-coral" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="4.5" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+              <filter id="glow-green" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="4.5" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+              <filter id="glow-amber" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="4.5" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+
+              <!-- Crisp, consistent arrowheads using userSpaceOnUse so thickness never distorts them -->
+              <marker id="arrow-idle" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+                <path d="M 1 2 L 10.5 6 L 1 10 z" class="marker-idle"/>
+              </marker>
+              <marker id="arrow-coral" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+                <path d="M 1 1.5 L 11 6 L 1 10.5 z" class="marker-coral"/>
+              </marker>
+              <marker id="arrow-green" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+                <path d="M 1 1.5 L 11 6 L 1 10.5 z" class="marker-green"/>
+              </marker>
+              <marker id="arrow-amber" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+                <path d="M 1 1.5 L 11 6 L 1 10.5 z" class="marker-amber"/>
+              </marker>
+              <marker id="arrow-red" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+                <path d="M 1 1.5 L 11 6 L 1 10.5 z" class="marker-red"/>
+              </marker>
+            </defs>
+
+            <!-- ==================== SCENE 1: CLUSTER ARCHITECTURE (SLIDES 1–7) ==================== -->
+            <g id="scene-cluster">
+              <!-- Kafka Cluster Container (drawn behind paths so internal gutter is visually clean) -->
+              <g id="node-cluster-bg">
+                <rect id="cluster-box" class="cluster-box" x="310" y="14" width="472" height="452" rx="22"/>
+                <text class="cluster-title" id="cluster-box-title" x="546" y="40" text-anchor="middle">KAFKA CLUSTER · TOPIC: cafe.orders</text>
+              </g>
+
+              <!-- Conceptual Simulation Banner (Slide 6 Network Isolation only) -->
+              <g id="sim-banner" class="hidden-svg">
+                <rect class="sim-banner-bg" x="348" y="4" width="396" height="26" rx="13"/>
+                <text class="sim-banner-text" x="546" y="21" text-anchor="middle">CONCEPTUAL SIMULATION · NETWORK ISOLATION</text>
+              </g>
+
+              <!-- Consumer Group Container Backgrounds (Slide 4 only, drawn behind arrows) -->
+              <g id="node-cg-bg" class="hidden-svg">
+                <rect id="cg-group-box" class="cluster-box" x="842" y="14" width="262" height="334" rx="20"/>
+                <text class="cluster-title" x="973" y="38" text-anchor="middle">GROUP: KITCHEN</text>
+              </g>
+
+              <!-- ==================== ALL DYNAMICALLY ANCHORED PATHS ==================== -->
+              <g id="layer-paths">
+                <!-- Slide 1 peer cluster metadata mesh (non-directional / dashed, NO controller-to-partition arrows) -->
+                <path id="path-mesh-1-2" class="mesh-path" d=""/>
+                <path id="path-mesh-2-3" class="mesh-path" d=""/>
+                <path id="path-mesh-1-3" class="mesh-path" d=""/>
+
+                <!-- Producer -> Brokers (upper write lanes) -->
+                <path id="path-p-b1" class="flow-path" d="" marker-end="url(#arrow-idle)"/>
+                <path id="path-p-b2" class="flow-path" d="" marker-end="url(#arrow-idle)"/>
+                <path id="path-p-b3" class="flow-path" d="" marker-end="url(#arrow-idle)"/>
+
+                <!-- Brokers -> Producer ACK Return Paths (lower ACK lanes, Slide 5) -->
+                <path id="path-ack-b1-p" class="ack-path" d="" marker-end="url(#arrow-amber)"/>
+                <path id="path-ack-b2-p" class="ack-path" d="" marker-end="url(#arrow-amber)"/>
+                <path id="path-ack-b3-p" class="ack-path" d="" marker-end="url(#arrow-amber)"/>
+
+                <!-- Single Consumer: Consumer -> Broker Fetch Requests (lower pull lane) -->
+                <path id="path-fetch-c-b1" class="fetch-path" d="" marker-end="url(#arrow-idle)"/>
+                <path id="path-fetch-c-b2" class="fetch-path" d="" marker-end="url(#arrow-idle)"/>
+                <path id="path-fetch-c-b3" class="fetch-path" d="" marker-end="url(#arrow-idle)"/>
+
+                <!-- Single Consumer: Broker -> Consumer Fetched Records (upper response lane) -->
+                <path id="path-b1-c" class="flow-path consumer-single-path" d="" marker-end="url(#arrow-idle)"/>
+                <path id="path-b2-c" class="flow-path consumer-single-path" d="" marker-end="url(#arrow-idle)"/>
+                <path id="path-b3-c" class="flow-path consumer-single-path" d="" marker-end="url(#arrow-idle)"/>
+
+                <!-- Slide 4 Consumer Group 1: Fetch Request (Consumer -> Broker) -->
+                <path id="path-fetch-cg1-b1" class="fetch-path cg-path" d="" marker-end="url(#arrow-idle)"/>
+                <path id="path-fetch-cg2-b1" class="fetch-path cg-path" d="" marker-end="url(#arrow-idle)"/>
+                <path id="path-fetch-cg3-b1" class="fetch-path cg-path" d="" marker-end="url(#arrow-idle)"/>
+                <path id="path-fetch-cg4-b1" class="fetch-path cg-path" d="" marker-end="url(#arrow-idle)"/>
+                <path id="path-fetch-cg1-b2" class="fetch-path cg-path" d="" marker-end="url(#arrow-idle)"/>
+                <path id="path-fetch-cg2-b2" class="fetch-path cg-path" d="" marker-end="url(#arrow-idle)"/>
+                <path id="path-fetch-cg3-b2" class="fetch-path cg-path" d="" marker-end="url(#arrow-idle)"/>
+                <path id="path-fetch-cg4-b2" class="fetch-path cg-path" d="" marker-end="url(#arrow-idle)"/>
+                <path id="path-fetch-cg1-b3" class="fetch-path cg-path" d="" marker-end="url(#arrow-idle)"/>
+                <path id="path-fetch-cg2-b3" class="fetch-path cg-path" d="" marker-end="url(#arrow-idle)"/>
+                <path id="path-fetch-cg3-b3" class="fetch-path cg-path" d="" marker-end="url(#arrow-idle)"/>
+                <path id="path-fetch-cg4-b3" class="fetch-path cg-path" d="" marker-end="url(#arrow-idle)"/>
+
+                <!-- Slide 4 Consumer Group 1: Fetched Response (Broker -> Consumer) -->
+                <path id="path-b1-cg1" class="flow-path cg-path" d="" marker-end="url(#arrow-idle)"/>
+                <path id="path-b1-cg2" class="flow-path cg-path" d="" marker-end="url(#arrow-idle)"/>
+                <path id="path-b1-cg3" class="flow-path cg-path" d="" marker-end="url(#arrow-idle)"/>
+                <path id="path-b1-cg4" class="flow-path cg-path" d="" marker-end="url(#arrow-idle)"/>
+                <path id="path-b2-cg1" class="flow-path cg-path" d="" marker-end="url(#arrow-idle)"/>
+                <path id="path-b2-cg2" class="flow-path cg-path" d="" marker-end="url(#arrow-idle)"/>
+                <path id="path-b2-cg3" class="flow-path cg-path" d="" marker-end="url(#arrow-idle)"/>
+                <path id="path-b2-cg4" class="flow-path cg-path" d="" marker-end="url(#arrow-idle)"/>
+                <path id="path-b3-cg1" class="flow-path cg-path" d="" marker-end="url(#arrow-idle)"/>
+                <path id="path-b3-cg2" class="flow-path cg-path" d="" marker-end="url(#arrow-idle)"/>
+                <path id="path-b3-cg3" class="flow-path cg-path" d="" marker-end="url(#arrow-idle)"/>
+                <path id="path-b3-cg4" class="flow-path cg-path" d="" marker-end="url(#arrow-idle)"/>
+
+                <!-- Slide 4 Independent Group 2 (analytics): Fetch + Response -->
+                <path id="path-fetch-g2-b1" class="fetch-path cg-path" d="" marker-end="url(#arrow-idle)"/>
+                <path id="path-fetch-g2-b2" class="fetch-path cg-path" d="" marker-end="url(#arrow-idle)"/>
+                <path id="path-fetch-g2-b3" class="fetch-path cg-path" d="" marker-end="url(#arrow-idle)"/>
+                <path id="path-b1-g2" class="flow-path cg-path" d="" marker-end="url(#arrow-idle)"/>
+                <path id="path-b2-g2" class="flow-path cg-path" d="" marker-end="url(#arrow-idle)"/>
+                <path id="path-b3-g2" class="flow-path cg-path" d="" marker-end="url(#arrow-idle)"/>
+
+                <!-- Internal Replication, Sync & Election Arcs (routed strictly inside Cluster Box gutter) -->
+                <path id="path-rep-1-2" class="rep-path" d="" marker-end="url(#arrow-amber)"/>
+                <path id="path-rep-1-3" class="rep-path" d="" marker-end="url(#arrow-amber)"/>
+                <path id="path-rep-2-1" class="rep-path" d="" marker-end="url(#arrow-amber)"/>
+                <path id="path-rep-2-3" class="rep-path" d="" marker-end="url(#arrow-amber)"/>
+                <path id="path-rep-3-1" class="rep-path" d="" marker-end="url(#arrow-amber)"/>
+                <path id="path-rep-3-2" class="rep-path" d="" marker-end="url(#arrow-amber)"/>
+              </g>
+
+              <!-- Producer Node -->
+              <g id="node-producer" class="actor-node">
+                <rect id="producer-card" class="actor-card" x="18" y="170" width="176" height="140" rx="18"/>
+                <g class="actor-icon" transform="translate(106, 208)">
+                  <circle cx="0" cy="0" r="14" class="icon-ring"/>
+                  <path d="M -5 0 L 5 0 M 1 -4 L 5 0 L 1 4" class="icon-stroke"/>
+                </g>
+                <text class="actor-label" x="106" y="254" text-anchor="middle">Producer</text>
+                <text class="actor-sub" id="producer-sub" x="106" y="278" text-anchor="middle">Campus Café</text>
+                <g id="producer-pill" class="role-badge" opacity="0">
+                  <rect class="badge-bg" x="22" y="324" width="168" height="30" rx="15"/>
+                  <text id="producer-pill-text" class="badge-text" x="106" y="344" text-anchor="middle"></text>
+                </g>
+              </g>
+
+              <!-- Broker Cards (Inside Cluster Box, leaving clean right gutter x=704..782) -->
+              <g id="node-brokers">
+                <!-- Broker 1 -->
+                <g id="broker-1" class="broker-node online">
+                  <rect class="broker-pulse" x="330" y="58" width="374" height="112" rx="16"/>
+                  <rect id="b1-card" class="broker-card" x="330" y="58" width="374" height="112" rx="16"/>
+                  <circle class="broker-dot" cx="356" cy="88" r="7"/>
+                  <text class="broker-name" x="374" y="96">Broker 1</text>
+                  <text class="broker-status" id="b1-status" x="374" y="119">Online</text>
+                  <g class="role-badge" id="b1-badge" opacity="0">
+                    <rect class="badge-bg" x="556" y="72" width="132" height="30" rx="15"/>
+                    <text id="b1-badge-text" class="badge-text" x="622" y="92" text-anchor="middle"></text>
+                  </g>
+                  <g class="broker-parts" id="b1-parts"></g>
+                </g>
+
+                <!-- Broker 2 -->
+                <g id="broker-2" class="broker-node online">
+                  <rect class="broker-pulse" x="330" y="192" width="374" height="112" rx="16"/>
+                  <rect id="b2-card" class="broker-card" x="330" y="192" width="374" height="112" rx="16"/>
+                  <circle class="broker-dot" cx="356" cy="222" r="7"/>
+                  <text class="broker-name" x="374" y="230">Broker 2</text>
+                  <text class="broker-status" id="b2-status" x="374" y="253">Online</text>
+                  <g class="role-badge" id="b2-badge" opacity="0">
+                    <rect class="badge-bg" x="556" y="206" width="132" height="30" rx="15"/>
+                    <text id="b2-badge-text" class="badge-text" x="622" y="226" text-anchor="middle"></text>
+                  </g>
+                  <g class="broker-parts" id="b2-parts"></g>
+                </g>
+
+                <!-- Broker 3 -->
+                <g id="broker-3" class="broker-node online">
+                  <rect class="broker-pulse" x="330" y="326" width="374" height="112" rx="16"/>
+                  <rect id="b3-card" class="broker-card" x="330" y="326" width="374" height="112" rx="16"/>
+                  <circle class="broker-dot" cx="356" cy="356" r="7"/>
+                  <text class="broker-name" x="374" y="364">Broker 3</text>
+                  <text class="broker-status" id="b3-status" x="374" y="387">Online</text>
+                  <g class="role-badge" id="b3-badge" opacity="0">
+                    <rect class="badge-bg" x="556" y="340" width="132" height="30" rx="15"/>
+                    <text id="b3-badge-text" class="badge-text" x="622" y="360" text-anchor="middle"></text>
+                  </g>
+                  <g class="broker-parts" id="b3-parts"></g>
+                </g>
+
+                <!-- Network Partition Barrier Overlay (sits cleanly in 22px gap between broker cards) -->
+                <g id="isolation-wall" class="hidden-svg">
+                  <line id="iso-line" class="iso-wall-line" x1="322" y1="181" x2="770" y2="181"/>
+                  <rect id="iso-pill-bg" class="iso-pill-bg" x="458" y="169" width="176" height="20" rx="12"/>
+                  <text id="iso-pill-text" class="iso-pill-text" x="546" y="185" text-anchor="middle">NETWORK PARTITION</text>
+                </g>
+              </g>
+
+              <!-- Single Consumer Node (Slides 1, 2, 3, 5, 6, 7) -->
+              <g id="node-consumer-single" class="actor-node">
+                <rect id="consumer-single-card" class="actor-card" x="920" y="170" width="184" height="140" rx="18"/>
+                <g class="actor-icon" transform="translate(1012, 208)">
+                  <circle cx="0" cy="0" r="14" class="icon-ring"/>
+                  <path d="M -4 -3 L 5 0 L -4 3" class="icon-stroke"/>
+                </g>
+                <text class="actor-label" x="1012" y="254" text-anchor="middle">Consumer</text>
+                <text class="actor-sub" id="consumer-single-sub" x="1012" y="278" text-anchor="middle">Pull / Fetch</text>
+                <g id="consumer-pill" class="role-badge" opacity="0">
+                  <rect class="badge-bg" x="926" y="324" width="172" height="30" rx="15"/>
+                  <text id="consumer-pill-text" class="badge-text" x="1012" y="344" text-anchor="middle"></text>
+                </g>
+              </g>
+
+              <!-- Consumer Group Cards (Slide 4 only) -->
+              <g id="node-consumer-group" class="cg-panel hidden-svg">
+                <g id="cg-1" class="cg-card standby">
+                  <rect id="cg1-card" class="cg-rect" x="858" y="54" width="230" height="60" rx="12"/>
+                  <circle class="cg-dot" cx="876" cy="84" r="5.5"/>
+                  <text class="cg-name" x="890" y="90">C1</text>
+                  <rect class="cg-pill-bg" x="934" y="69" width="140" height="30" rx="15"/>
+                  <text class="cg-pill-text" id="cg1-pill-text" x="1004" y="89" text-anchor="middle">Standby</text>
+                </g>
+
+                <g id="cg-2" class="cg-card standby">
+                  <rect id="cg2-card" class="cg-rect" x="858" y="126" width="230" height="60" rx="12"/>
+                  <circle class="cg-dot" cx="876" cy="156" r="5.5"/>
+                  <text class="cg-name" x="890" y="162">C2</text>
+                  <rect class="cg-pill-bg" x="934" y="141" width="140" height="30" rx="15"/>
+                  <text class="cg-pill-text" id="cg2-pill-text" x="1004" y="161" text-anchor="middle">Standby</text>
+                </g>
+
+                <g id="cg-3" class="cg-card standby">
+                  <rect id="cg3-card" class="cg-rect" x="858" y="198" width="230" height="60" rx="12"/>
+                  <circle class="cg-dot" cx="876" cy="228" r="5.5"/>
+                  <text class="cg-name" x="890" y="234">C3</text>
+                  <rect class="cg-pill-bg" x="934" y="213" width="140" height="30" rx="15"/>
+                  <text class="cg-pill-text" id="cg3-pill-text" x="1004" y="233" text-anchor="middle">Standby</text>
+                </g>
+
+                <g id="cg-4" class="cg-card standby">
+                  <rect id="cg4-card" class="cg-rect" x="858" y="270" width="230" height="60" rx="12"/>
+                  <circle class="cg-dot" cx="876" cy="300" r="5.5"/>
+                  <text class="cg-name" x="890" y="306">C4</text>
+                  <rect class="cg-pill-bg" x="934" y="285" width="140" height="30" rx="15"/>
+                  <text class="cg-pill-text" id="cg4-pill-text" x="1004" y="305" text-anchor="middle">Standby</text>
+                </g>
+
+                <!-- Independent Second Consumer Group (analytics) -->
+                <g id="cg-group2" class="cg-card standby">
+                  <rect id="g2-card" class="cg-rect" x="842" y="362" width="262" height="104" rx="16"/>
+                  <circle class="cg-dot" cx="864" cy="390" r="6"/>
+                  <text class="cg-name" x="880" y="396">GROUP: ANALYTICS</text>
+                  <rect class="cg-pill-bg" x="860" y="414" width="226" height="32" rx="16"/>
+                  <text class="cg-pill-text" id="g2-pill-text" x="973" y="435" text-anchor="middle">Not Started</text>
+                </g>
+              </g>
+            </g>
+
+            <!-- ==================== SCENE 2: DELIVERY SEMANTICS (SLIDE 8 — ZERO LINES THROUGH CARDS) ==================== -->
+            <g id="scene-semantics" class="hidden-svg">
+              <rect class="cluster-box" x="282" y="14" width="556" height="452" rx="22"/>
+              <text class="cluster-title" x="560" y="40" text-anchor="middle">DELIVERY SEMANTICS · REAL KAFKA AUDIT</text>
+
+              <!-- Split external paths: Input -> Lane Left Edge, and Lane Right Edge -> Output -->
+              <g id="layer-sem-paths">
+                <path id="path-sem-in-early" class="flow-path sem-path" d="" marker-end="url(#arrow-idle)"/>
+                <path id="path-sem-in-late" class="flow-path sem-path" d="" marker-end="url(#arrow-idle)"/>
+                <path id="path-sem-in-tx" class="flow-path sem-path" d="" marker-end="url(#arrow-idle)"/>
+                <path id="path-sem-out-early" class="flow-path sem-path" d="" marker-end="url(#arrow-idle)"/>
+                <path id="path-sem-out-late" class="flow-path sem-path" d="" marker-end="url(#arrow-idle)"/>
+                <path id="path-sem-out-tx" class="flow-path sem-path" d="" marker-end="url(#arrow-idle)"/>
+              </g>
+
+              <g id="sem-node-in" class="actor-node">
+                <rect id="sem-in-card" class="actor-card" x="18" y="170" width="176" height="140" rx="18"/>
+                <g class="actor-icon" transform="translate(106, 208)">
+                  <circle cx="0" cy="0" r="14" class="icon-ring"/>
+                  <path d="M -5 0 L 5 0 M 1 -4 L 5 0 L 1 4" class="icon-stroke"/>
+                </g>
+                <text class="actor-label" x="106" y="254" text-anchor="middle">Input Topic</text>
+                <text class="actor-sub" x="106" y="278" text-anchor="middle">cafe.input</text>
+              </g>
+
+              <!-- Lane 1: At-Most-Once -->
+              <g id="sem-lane-early" class="sem-lane">
+                <rect id="sem-card-early" class="sem-card" x="306" y="58" width="508" height="112" rx="16"/>
+                <text class="sem-title" x="328" y="88">At-Most-Once</text>
+                <g id="sem-badge-early" class="role-badge style-follower" opacity="1">
+                  <rect class="badge-bg" x="636" y="68" width="160" height="30" rx="15"/>
+                  <text id="sem-badge-early-text" class="badge-text" x="716" y="88" text-anchor="middle">Ready</text>
+                </g>
+                <!-- Micro-pipeline steps inside card -->
+                <g class="sem-steps" transform="translate(328, 106)">
+                  <rect class="step-chip" x="0" y="0" width="128" height="28" rx="8"/>
+                  <text class="step-chip-text" x="64" y="19" text-anchor="middle">1. Commit Offset</text>
+                  <text class="step-sep" x="142" y="19" text-anchor="middle">→</text>
+                  <rect id="sem-crash-early" class="step-chip crash-chip" x="156" y="0" width="112" height="28" rx="8"/>
+                  <text id="sem-crash-early-text" class="step-chip-text" x="212" y="19" text-anchor="middle">2. Process</text>
+                  <text class="step-sep" x="282" y="19" text-anchor="middle">→</text>
+                  <rect class="step-chip" x="296" y="0" width="128" height="28" rx="8"/>
+                  <text class="step-chip-text" x="360" y="19" text-anchor="middle">3. Write Output</text>
+                </g>
+                <text class="sem-note" id="sem-note-early" x="328" y="156">Commits offset before writing output</text>
+              </g>
+
+              <!-- Lane 2: At-Least-Once -->
+              <g id="sem-lane-late" class="sem-lane">
+                <rect id="sem-card-late" class="sem-card" x="306" y="192" width="508" height="112" rx="16"/>
+                <text class="sem-title" x="328" y="222">At-Least-Once</text>
+                <g id="sem-badge-late" class="role-badge style-follower" opacity="1">
+                  <rect class="badge-bg" x="636" y="202" width="160" height="30" rx="15"/>
+                  <text id="sem-badge-late-text" class="badge-text" x="716" y="222" text-anchor="middle">Ready</text>
+                </g>
+                <g class="sem-steps" transform="translate(328, 240)">
+                  <rect class="step-chip" x="0" y="0" width="128" height="28" rx="8"/>
+                  <text class="step-chip-text" x="64" y="19" text-anchor="middle">1. Write Output</text>
+                  <text class="step-sep" x="142" y="19" text-anchor="middle">→</text>
+                  <rect id="sem-crash-late" class="step-chip crash-chip" x="156" y="0" width="112" height="28" rx="8"/>
+                  <text id="sem-crash-late-text" class="step-chip-text" x="212" y="19" text-anchor="middle">2. Commit</text>
+                  <text class="step-sep" x="282" y="19" text-anchor="middle">→</text>
+                  <rect class="step-chip" x="296" y="0" width="128" height="28" rx="8"/>
+                  <text class="step-chip-text" x="360" y="19" text-anchor="middle">3. Done</text>
+                </g>
+                <text class="sem-note" id="sem-note-late" x="328" y="290">Writes output before committing offset</text>
+              </g>
+
+              <!-- Lane 3: Exactly-Once -->
+              <g id="sem-lane-tx" class="sem-lane">
+                <rect id="sem-card-tx" class="sem-card" x="306" y="326" width="508" height="112" rx="16"/>
+                <text class="sem-title" x="328" y="356">Exactly-Once (Kafka Tx)</text>
+                <g id="sem-badge-tx" class="role-badge style-follower" opacity="1">
+                  <rect class="badge-bg" x="636" y="336" width="160" height="30" rx="15"/>
+                  <text id="sem-badge-tx-text" class="badge-text" x="716" y="356" text-anchor="middle">Ready</text>
+                </g>
+                <g class="sem-steps" transform="translate(328, 374)">
+                  <rect class="step-chip" x="0" y="0" width="136" height="28" rx="8"/>
+                  <text class="step-chip-text" x="68" y="19" text-anchor="middle">1. Begin Tx</text>
+                  <text class="step-sep" x="148" y="19" text-anchor="middle">→</text>
+                  <rect id="sem-crash-tx" class="step-chip crash-chip" x="160" y="0" width="124" height="28" rx="8"/>
+                  <text id="sem-crash-tx-text" class="step-chip-text" x="222" y="19" text-anchor="middle">2. Output + Off</text>
+                  <text class="step-sep" x="296" y="19" text-anchor="middle">→</text>
+                  <rect class="step-chip" x="308" y="0" width="122" height="28" rx="8"/>
+                  <text class="step-chip-text" x="369" y="19" text-anchor="middle">3. Commit Tx</text>
+                </g>
+                <text class="sem-note" id="sem-note-tx" x="328" y="424">Kafka-to-Kafka transactional scope (not external DBs)</text>
+              </g>
+
+              <g id="sem-node-out" class="actor-node">
+                <rect id="sem-out-card" class="actor-card" x="926" y="170" width="176" height="140" rx="18"/>
+                <g class="actor-icon" transform="translate(1014, 208)">
+                  <circle cx="0" cy="0" r="14" class="icon-ring"/>
+                  <path d="M -4 -3 L 5 0 L -4 3" class="icon-stroke"/>
+                </g>
+                <text class="actor-label" x="1014" y="254" text-anchor="middle">Output</text>
+                <text class="actor-sub" x="1014" y="278" text-anchor="middle">read_committed</text>
+              </g>
+            </g>
+
+            <!-- Dynamic Animation Layer -->
+            <g id="layer-anim"></g>
+          </svg>
+        </div>
+
+        <!-- Compact Telemetry & Legend Bar (holds secondary confirmed metrics cleanly) -->
+        <div class="telemetry-bar" id="telemetry-bar">
+          <div class="telemetry-metrics" id="telemetry-metrics"></div>
+          <div class="color-legend" aria-label="Arrow color legend">
+            <span class="leg-item"><i class="leg-dot coral"></i>Produce</span>
+            <span class="leg-item"><i class="leg-dot amber"></i>ACK / Sync / Fetch</span>
+            <span class="leg-item"><i class="leg-dot green"></i>Confirmed</span>
+            <span class="leg-item"><i class="leg-dot red"></i>Failure</span>
+          </div>
+        </div>
+      </main>
+
+      <!-- ==================== COMPACT EDUCATIONAL EXPLANATION TERMINAL (ONE IDEA) ==================== -->
+      <aside class="explain-column" id="explain-column" aria-label="Concept Explanation">
+        <div class="explain-card" id="explain-card">
+          <div class="explain-top">
+            <span class="evidence-badge live" id="evidence-badge">LIVE KAFKA</span>
+            <button type="button" class="details-btn" id="btn-details" aria-expanded="false">Details ▸</button>
+          </div>
+
+          <h2 class="explain-title" id="explain-title">Kafka Cluster</h2>
+          <p class="explain-body" id="explain-body">Three Kafka brokers coordinate through one KRaft controller to store replicated partitions.</p>
+
+          <div class="explain-result" id="explain-result">
+            <span class="result-label" id="result-label">Observed</span>
+            <div class="result-value" id="result-value">Connecting…</div>
+          </div>
+
+          <!-- Optional Collapsed Technical Details (hidden by default to keep 1 idea clean) -->
+          <div class="explain-details hidden-el" id="explain-details">
+            <div class="kv-grid" id="panel-kv"></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- ==================== BOTTOM CONTROL DOCK ==================== -->
+    <footer class="dock">
+      <div class="controls-row">
+        <button type="button" class="nav-btn" id="btn-back">← Back</button>
+
+        <div class="action-group" id="action-group">
+          <button type="button" class="secondary-btn hidden-el" id="btn-b"></button>
+          <button type="button" class="secondary-btn hidden-el" id="btn-c"></button>
+          <button type="button" class="primary-btn" id="btn-a">Verify Cluster</button>
+        </div>
+
+        <div class="nav-right">
+          <button type="button" class="reset-trigger hidden-el" id="btn-open-reset" title="Safe Demo Reset">Reset</button>
+          <button type="button" class="nav-btn" id="btn-next">Next →</button>
+        </div>
+      </div>
+
+      <p class="result-line" id="result-line">Connecting to the Apache Kafka 4.3.0 cluster…</p>
+    </footer>
+  </div>
+
+  <!-- ==================== SAFE DEMO RESET MODAL (SLIDE 8) ==================== -->
+  <div class="modal-backdrop hidden-el" id="reset-modal" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="reset-modal-title">Safe Demo Reset</h2>
+        <button type="button" class="modal-close" id="btn-close-reset" aria-label="Close">×</button>
+      </div>
+      <p class="modal-desc">Choose whether to clear only the on-screen presentation visuals or permanently erase stored Kafka demo records.</p>
+
+      <div class="modal-option">
+        <div>
+          <strong>Reset Presentation Visuals</strong>
+          <p>Clears slide highlights, animations, and explanation cards. All Kafka topics, offsets, and Docker volumes remain untouched.</p>
+        </div>
+        <button type="button" class="secondary-btn compact-btn" id="btn-reset-visuals">Reset Visuals</button>
+      </div>
+
+      <div class="modal-option danger-option">
+        <div>
+          <strong>Erase Persistent Kafka Data (Destructive)</strong>
+          <p>Stops brokers, clears the café data directory in Docker volumes, and restarts the cluster. Type <code>RESET</code> to confirm.</p>
+          <input type="text" class="confirm-input" id="reset-confirm-input" placeholder="Type RESET to enable" autocomplete="off">
+        </div>
+        <button type="button" class="danger-btn compact-btn" id="btn-reset-data" disabled>Erase Data</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -103,3 +103,10 @@ After building the two binaries, run the process-level and web client tests from
 python3 scripts/test-system.py
 node --test scripts/test-console.cjs
 ```
+
+## Apache Kafka coursework
+
+- [Kafka Live Demo](kafka-live-demo/) — eight interactive scenes using a local three-broker Kafka cluster, Docker Compose and a Java backend.
+- [Kafka Interactive Presentation](kafka-interactive-presentation/) — ten educational slides with browser-based simulations of distributed messaging concepts.
+
+These demos are part of ongoing coursework; they have not yet been presented in class.

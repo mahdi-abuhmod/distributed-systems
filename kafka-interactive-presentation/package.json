@@ -1,0 +1,17 @@
+{
+  "name": "kafka-interactive-presentation",
+  "version": "1.0.0",
+  "description": "Interactive locally hosted web presentation for Apache Kafka with live component data-flow simulations",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "kafka",
+    "presentation",
+    "interactive-slides",
+    "microservices",
+    "distributed-systems"
+  ],
+  "license": "MIT"
+}

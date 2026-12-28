@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="bright">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apache Kafka — Interactive Architecture Presentation</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Progress Bar -->
+    <div class="progress-track" aria-hidden="true">
+      <div id="progressBar" class="progress-fill"></div>
+    </div>
+
+    <!-- Top Header Bar -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span class="brand-title">APACHE KAFKA</span>
+        <span class="brand-sub" id="sectionBadge">INTRO</span>
+      </div>
+
+      <div class="top-controls">
+        <button id="btnTheme" class="hud-btn" title="Switch Color Theme (T)">☀️ Bright</button>
+        <div class="speed-control" role="group" aria-label="Animation Speed" title="Animation speed (press S to cycle)">
+          <span class="speed-label">Speed</span>
+          <button class="speed-btn" data-speed="0.25" type="button">0.25×</button>
+          <button class="speed-btn" data-speed="0.5" type="button">0.5×</button>
+          <button class="speed-btn active" data-speed="1" type="button">1×</button>
+          <button class="speed-btn" data-speed="1.5" type="button">1.5×</button>
+        </div>
+        <button id="btnResetSim" class="hud-btn" title="Reset slide simulation (R)">↺ Reset Demo</button>
+        <button id="btnNotes" class="hud-btn" title="Presenter Notes (N)">📝 Notes</button>
+        <button id="btnOverview" class="hud-btn" title="Slide Overview (O)">⊞ Slides</button>
+        <button id="btnFullscreen" class="hud-btn" title="Fullscreen (F)">⛶</button>
+      </div>
+    </header>
+
+    <!-- Main Slide Stage -->
+    <main id="slideStage" class="slide-stage" aria-live="polite"></main>
+
+    <!-- Bottom Navigation HUD -->
+    <footer class="bottom-bar">
+      <div class="hint-keys">
+        <span><kbd>←</kbd><kbd>→</kbd> Navigate</span>
+        <span><kbd>T</kbd> Theme</span>
+        <span><kbd>S</kbd> Speed</span>
+        <span><kbd>O</kbd> Overview</span>
+        <span><kbd>N</kbd> Notes</span>
+        <span><kbd>R</kbd> Reset</span>
+      </div>
+
+      <div class="nav-controls">
+        <button id="btnPrev" class="nav-btn" aria-label="Previous slide">← Prev</button>
+        <span id="slideCounter" class="slide-counter">1 / 10</span>
+        <button id="btnNext" class="nav-btn primary" aria-label="Next slide">Next →</button>
+      </div>
+    </footer>
+
+    <!-- Presenter Notes Drawer -->
+    <aside id="notesDrawer" class="notes-drawer hidden" aria-label="Presenter Notes">
+      <div class="notes-header">
+        <strong>🎙️ Presenter Notes & Talking Points</strong>
+        <button id="btnCloseNotes" class="icon-close" aria-label="Close notes">✕</button>
+      </div>
+      <div id="notesContent" class="notes-body"></div>
+    </aside>
+
+    <!-- Slide Overview Modal -->
+    <div id="overviewModal" class="overview-modal hidden" role="dialog" aria-modal="true" aria-label="Slide Overview">
+      <div class="overview-inner">
+        <div class="overview-header">
+          <h2>Slide Overview</h2>
+          <button id="btnCloseOverview" class="icon-close" aria-label="Close overview">✕</button>
+        </div>
+        <div id="overviewGrid" class="overview-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/slides-content.js"></script>
+  <script src="js/simulations.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

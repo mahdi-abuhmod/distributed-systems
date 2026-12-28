@@ -1,0 +1,70 @@
+name: kafka-demo
+x-node: &node
+  image: kafka-demo-local:4.3.0
+  labels: {edu.birzeit.cafe: "43"}
+  platform: linux/amd64
+  pull_policy: never
+  entrypoint: ["bash","/opt/cafe/broker.sh"]
+  stop_grace_period: 25s
+x-env: &env
+  CLUSTER_ID: "MkU3OEVBNTcwNTJENDM2Qk"
+  KAFKA_PROCESS_ROLES: broker,controller
+  KAFKA_CONTROLLER_QUORUM_VOTERS: 1@b1:9093,2@b2:9093,3@b3:9093
+  KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+  KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+  KAFKA_LISTENERS: INTERNAL://:9092,CONTROLLER://:9093
+  KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,INTERNAL:PLAINTEXT
+  KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+  KAFKA_OFFSETS_TOPIC_NUM_PARTITIONS: 3
+  KAFKA_TRANSACTION_STATE_LOG_NUM_PARTITIONS: 3
+  KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
+  KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
+  KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 400
+  KAFKA_DEFAULT_REPLICATION_FACTOR: 3
+  KAFKA_MIN_INSYNC_REPLICAS: 2
+  KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+  KAFKA_LOG_DIRS: /var/lib/kafka/data/cafe43
+  KAFKA_HEAP_OPTS: "-Xms256m -Xmx512m -XX:ActiveProcessorCount=2"
+services:
+  b1:
+    <<: *node
+    hostname: b1
+    environment:
+      <<: *env
+      KAFKA_NODE_ID: 1
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://b1:9092
+    volumes: ["data1:/var/lib/kafka/data","signals:/opt/cafe/signals"]
+  b2:
+    <<: *node
+    hostname: b2
+    environment:
+      <<: *env
+      KAFKA_NODE_ID: 2
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://b2:9092
+    volumes: ["data2:/var/lib/kafka/data","signals:/opt/cafe/signals"]
+  b3:
+    <<: *node
+    hostname: b3
+    environment:
+      <<: *env
+      KAFKA_NODE_ID: 3
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://b3:9092
+    volumes: ["data3:/var/lib/kafka/data","signals:/opt/cafe/signals"]
+  dashboard:
+    image: kafka-demo-local:4.3.0
+    labels: {edu.birzeit.cafe: "43"}
+    platform: linux/amd64
+    build: .
+    pull_policy: never
+    entrypoint: ["bash","/opt/cafe/dashboard.sh"]
+    volumes: ["signals:/opt/cafe/signals"]
+    ports: ["127.0.0.1:${CAFE_PORT:-8787}:8787"]
+volumes:
+  signals:
+    labels: {edu.birzeit.cafe: "43"}
+  data1:
+    labels: {edu.birzeit.cafe: "43"}
+  data2:
+    labels: {edu.birzeit.cafe: "43"}
+  data3:
+    labels: {edu.birzeit.cafe: "43"}
